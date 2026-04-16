@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "FeedFilter – AI Content Filter",
+  "version": "0.1.0",
+  "description": "AI-powered feed filter for X/Twitter. Keep the signal, lose the noise.",
+  "permissions": ["storage", "activeTab", "tabs"],
+  "host_permissions": ["https://x.com/*", "https://twitter.com/*", "https://openrouter.ai/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

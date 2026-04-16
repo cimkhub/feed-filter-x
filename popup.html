@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=380">
+  <title>FeedFilter</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #08080e;
+      --bg-card: #0f0f17;
+      --bg-hover: #16161f;
+      --bg-input: #0d0d15;
+      --border: #1c1c28;
+      --border-light: #24243a;
+      --text: #e2e8f0;
+      --text-dim: #5a6478;
+      --text-mid: #8892a4;
+      --accent: #6366f1;
+      --accent-dim: rgba(99, 102, 241, 0.15);
+      --accent-glow: rgba(99, 102, 241, 0.3);
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.12);
+      --green-border: rgba(16, 185, 129, 0.25);
+      --red: #f43f5e;
+      --red-dim: rgba(244, 63, 94, 0.12);
+      --red-border: rgba(244, 63, 94, 0.25);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.25);
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      width: 360px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    .hidden { display: none !important; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Toggle ──────────────────────────────────────────────────── */
+    .toggle { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: #252538; border-radius: 21px; cursor: pointer; transition: background 0.2s;
+    }
+    .toggle-slider::before {
+      content: ""; position: absolute;
+      width: 15px; height: 15px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; transition: transform 0.2s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--accent); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(17px); }
+
+    /* ── Buttons ─────────────────────────────────────────────────── */
+    .btn-primary {
+      flex: 1; background: var(--accent); color: #fff; border: none;
+      border-radius: var(--radius); padding: 11px 20px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      letter-spacing: 0.01em; transition: opacity 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; box-shadow: 0 4px 16px var(--accent-glow); }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+
+    .btn-ghost {
+      background: none; border: 1px solid var(--border-light); color: var(--text-mid);
+      border-radius: var(--radius); padding: 11px 16px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-ghost:hover { color: var(--text); background: var(--bg-hover); }
+
+    /* ── Inputs ──────────────────────────────────────────────────── */
+    .input-field {
+      width: 100%; background: var(--bg-input);
+      border: 1px solid var(--border-light); border-radius: var(--radius);
+      color: var(--text); padding: 10px 14px; font-size: 13px;
+      font-family: "SF Mono", "Fira Code", monospace;
+      outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+    .input-field.error { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-dim); }
+    .input-field::placeholder { color: #343454; font-family: inherit; }
+    .input-error { font-size: 11px; color: var(--red); margin-top: 6px; }
+
+    /* ══════════════════════════════════════════════════════════════
+       ONBOARDING
+    ══════════════════════════════════════════════════════════════ */
+    #onboarding { min-height: 480px; display: flex; flex-direction: column; }
+
+    .ob-hero { padding: 28px 28px 16px; text-align: center; }
+    .ob-logo { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 10px; }
+    .ob-logo span { color: var(--accent); }
+    .ob-logo-sub {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; color: var(--text-dim);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 10px;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .ob-tagline { font-size: 13px; color: var(--text-mid); line-height: 1.6; margin-top: 12px; }
+
+    .ob-progress {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; padding: 4px 0 16px;
+    }
+    .ob-dot {
+      height: 4px; width: 20px; border-radius: 2px;
+      background: var(--border-light); transition: all 0.25s ease;
+    }
+    .ob-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+    .ob-dot.done { background: rgba(99, 102, 241, 0.4); }
+
+    .ob-step { flex: 1; display: flex; flex-direction: column; }
+    .ob-content { flex: 1; padding: 0 24px 16px; }
+    .ob-step-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .ob-step-desc { font-size: 12px; color: var(--text-mid); line-height: 1.6; margin-bottom: 16px; }
+    .ob-actions {
+      display: flex; gap: 8px;
+      padding: 14px 24px 22px; border-top: 1px solid var(--border);
+    }
+
+    /* Storage option cards (onboarding step 1) */
+    .storage-options { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+
+    .storage-option {
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 11px 14px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--bg-card);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .storage-option:hover { border-color: var(--border-light); background: var(--bg-hover); }
+    .storage-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .storage-option-header {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .storage-option-name { font-size: 13px; font-weight: 600; }
+    .storage-option-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--green); background: var(--green-dim);
+      border: 1px solid var(--green-border); border-radius: 4px; padding: 1px 6px;
+    }
+    .storage-option-badge.warn {
+      color: var(--amber); background: var(--amber-dim); border-color: var(--amber-border);
+    }
+    .storage-option-desc { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+
+    /* Model options (onboarding step 2) */
+    .model-options { display: flex; flex-direction: column; gap: 6px; }
+    .model-option {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 12px 14px; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .model-option:hover { border-color: var(--border-light); background: var(--bg-hover); }
+    .model-option.selected {
+      border-color: var(--accent); background: var(--accent-dim);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .model-option-name { font-size: 13px; font-weight: 600; }
+    .model-option-desc { font-size: 11px; color: var(--text-dim); }
+
+    /* Onboarding categories */
+    .ob-cat-list {
+      display: flex; flex-direction: column; gap: 1px;
+      max-height: 200px; overflow-y: auto;
+    }
+    .ob-cat-list::-webkit-scrollbar { width: 4px; }
+    .ob-cat-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .ob-cat-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; border-radius: var(--radius-sm); transition: background 0.1s;
+    }
+    .ob-cat-row:hover { background: var(--bg-hover); }
+    .ob-cat-info { display: flex; align-items: center; gap: 10px; }
+    .ob-cat-emoji { font-size: 14px; line-height: 1; }
+    .ob-cat-label { font-size: 13px; font-weight: 500; }
+
+    /* ══════════════════════════════════════════════════════════════
+       MAIN APP
+    ══════════════════════════════════════════════════════════════ */
+    #app { display: flex; flex-direction: column; }
+
+    .app-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+    }
+    .app-logo { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; }
+    .app-logo span { color: var(--accent); }
+    .app-header-right { display: flex; align-items: center; gap: 10px; }
+
+    .icon-btn {
+      all: unset; display: flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: var(--radius-sm);
+      color: var(--text-dim); cursor: pointer; transition: all 0.15s;
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .icon-btn.active { background: var(--accent-dim); color: var(--accent); }
+
+    /* ── Stats view ─────────────────────────────────────────────── */
+    #statsView { padding: 20px 18px 0; }
+
+    .stats-section { margin-bottom: 16px; }
+    .stats-section-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+    }
+    .stats-section-title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-dim);
+    }
+    .site-badge {
+      font-size: 10px; font-weight: 600; color: var(--text-dim);
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 4px; letter-spacing: 0.03em;
+    }
+    .site-badge.warn { color: var(--amber); border-color: var(--amber-border); background: var(--amber-dim); }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-card {
+      padding: 16px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg-card); text-align: center;
+    }
+    .stat-card.approved { border-color: var(--green-border); background: var(--green-dim); }
+    .stat-card.blocked  { border-color: var(--red-border);   background: var(--red-dim); }
+    .stat-card.dim      { border-color: var(--border);        background: var(--bg-card); }
+    .stat-num {
+      font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em; line-height: 1; margin-bottom: 4px;
+    }
+    .stat-card.approved .stat-num { color: var(--green); }
+    .stat-card.blocked  .stat-num { color: var(--red); }
+    .stat-card.dim      .stat-num { color: var(--text-mid); font-size: 22px; }
+    .stat-name {
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-dim);
+    }
+
+    .stats-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px 14px; border-top: 1px solid var(--border); margin-top: 4px;
+    }
+    .btn-reset {
+      all: unset; font-size: 11px; font-weight: 500;
+      color: var(--text-dim); cursor: pointer; transition: color 0.15s;
+    }
+    .btn-reset:hover { color: var(--red); }
+    .privacy-link {
+      font-size: 11px; color: var(--text-dim); cursor: pointer;
+      transition: color 0.15s; text-decoration: none;
+    }
+    .privacy-link:hover { color: var(--text-mid); }
+
+    /* ── Settings view ──────────────────────────────────────────── */
+    #settingsView { display: flex; flex-direction: column; max-height: 520px; }
+
+    .settings-nav {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 18px; border-bottom: 1px solid var(--border);
+    }
+    .back-btn {
+      all: unset; display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: var(--text-dim);
+      cursor: pointer; transition: color 0.15s;
+    }
+    .back-btn:hover { color: var(--text); }
+
+    .settings-content { flex: 1; overflow-y: auto; padding: 16px 18px 20px; }
+    .settings-content::-webkit-scrollbar { width: 4px; }
+    .settings-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .settings-group { margin-bottom: 22px; }
+    .settings-group:last-child { margin-bottom: 0; }
+    .settings-group-title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 10px;
+    }
+
+    .api-key-row { display: flex; gap: 8px; }
+    .api-key-row .input-field { flex: 1; }
+
+    .btn-save {
+      background: var(--accent); color: #fff; border: none;
+      border-radius: var(--radius); padding: 10px 14px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: opacity 0.15s;
+    }
+    .btn-save:hover { opacity: 0.85; }
+    .btn-save.saved { background: var(--green); }
+
+    .hint { font-size: 11px; color: var(--text-dim); margin-top: 7px; }
+
+    /* Storage preference (in settings) */
+    .storage-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 10px; padding: 10px 12px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .storage-row-label { font-size: 12px; color: var(--text-mid); }
+    .storage-row-value { font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer; }
+    .storage-row-value:hover { text-decoration: underline; }
+
+    /* Model select */
+    .model-select {
+      width: 100%; background: var(--bg-input);
+      border: 1px solid var(--border-light); border-radius: var(--radius);
+      color: var(--text); padding: 10px 12px; font-size: 13px;
+      outline: none; cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6478' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+      padding-right: 34px; transition: border-color 0.15s;
+    }
+    .model-select:focus { border-color: var(--accent); }
+
+    /* ── Category list with prompt editors ───────────────────────── */
+    .category-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .cat-row { border-radius: var(--radius-sm); overflow: hidden; }
+
+    .cat-main {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; transition: background 0.1s; border-radius: var(--radius-sm);
+    }
+    .cat-main:hover { background: var(--bg-hover); }
+
+    .cat-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .cat-emoji { font-size: 14px; line-height: 1; flex-shrink: 0; }
+    .cat-label { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-custom-badge {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--accent);
+      background: var(--accent-dim); border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 3px; padding: 1px 5px; flex-shrink: 0;
+    }
+
+    .cat-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .cat-edit-btn {
+      all: unset; display: flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: var(--radius-sm);
+      color: var(--text-dim); cursor: pointer; transition: all 0.15s;
+    }
+    .cat-edit-btn:hover { background: var(--border-light); color: var(--accent); }
+    .cat-edit-btn.active { background: var(--accent-dim); color: var(--accent); }
+
+    /* Inline prompt editor */
+    .cat-editor {
+      padding: 10px 12px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-top: none;
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      margin-top: -2px;
+    }
+    .cat-editor-label {
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 7px;
+    }
+    .cat-prompt-textarea {
+      width: 100%; background: var(--bg-input);
+      border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+      color: var(--text); padding: 8px 10px; font-size: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5; resize: vertical; min-height: 58px; max-height: 120px;
+      outline: none; transition: border-color 0.15s;
+    }
+    .cat-prompt-textarea:focus { border-color: var(--accent); }
+    .cat-prompt-textarea::placeholder { color: #343454; }
+
+    .cat-editor-footer {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 8px;
+    }
+    .cat-reset-btn {
+      all: unset; font-size: 11px; color: var(--text-dim);
+      cursor: pointer; transition: color 0.15s;
+    }
+    .cat-reset-btn:hover { color: var(--amber); }
+    .cat-editor-btns { display: flex; gap: 6px; }
+    .cat-cancel-btn {
+      all: unset; font-size: 12px; font-weight: 600; color: var(--text-dim);
+      cursor: pointer; padding: 5px 10px; border-radius: var(--radius-sm);
+      transition: all 0.15s;
+    }
+    .cat-cancel-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .cat-save-prompt-btn {
+      all: unset; font-size: 12px; font-weight: 700; color: #fff;
+      background: var(--accent); cursor: pointer;
+      padding: 5px 14px; border-radius: var(--radius-sm); transition: opacity 0.15s;
+    }
+    .cat-save-prompt-btn:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     ONBOARDING
+══════════════════════════════════════════════════════════════════ -->
+<div id="onboarding" class="hidden">
+
+  <div class="ob-hero">
+    <div class="ob-logo">Feed<span>Filter</span></div>
+    <div class="ob-logo-sub">✦ for X / Twitter</div>
+    <div class="ob-tagline">AI-powered content filtering.<br>Keep the signal, lose the noise.</div>
+  </div>
+
+  <div class="ob-progress">
+    <div class="ob-dot active" id="dot-1"></div>
+    <div class="ob-dot" id="dot-2"></div>
+    <div class="ob-dot" id="dot-3"></div>
+  </div>
+
+  <!-- Step 1: API Key + Storage -->
+  <div class="ob-step" id="ob-step-1">
+    <div class="ob-content">
+      <div class="ob-step-title">Connect your API key</div>
+      <div class="ob-step-desc">
+        FeedFilter uses OpenRouter to classify posts. Get a free key at
+        <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a>
+      </div>
+      <input type="password" class="input-field" id="ob-api-key" placeholder="sk-or-v1-..." autocomplete="off">
+      <div class="input-error hidden" id="ob-key-error">Please enter a valid API key</div>
+
+      <div class="storage-options">
+        <div class="storage-option selected" data-value="session" id="ob-store-session">
+          <div class="storage-option-header">
+            <span class="storage-option-name">🔒 Private</span>
+            <span class="storage-option-badge">Recommended</span>
+          </div>
+          <div class="storage-option-desc">Kept in memory only. Cleared when the browser closes. Chrome recommends this for sensitive credentials like API keys.</div>
+        </div>
+        <div class="storage-option" data-value="sync" id="ob-store-sync">
+          <div class="storage-option-header">
+            <span class="storage-option-name">💾 Convenient</span>
+            <span class="storage-option-badge warn">Not encrypted by Chrome</span>
+          </div>
+          <div class="storage-option-desc">Saved to your browser profile. Persists across sessions, but Chrome does not encrypt extension storage.</div>
+        </div>
+      </div>
+    </div>
+    <div class="ob-actions">
+      <button class="btn-primary" id="ob-next-1">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Model -->
+  <div class="ob-step hidden" id="ob-step-2">
+    <div class="ob-content">
+      <div class="ob-step-title">Choose your model</div>
+      <div class="ob-step-desc">Different models offer different speed and quality tradeoffs.</div>
+      <div class="model-options" id="ob-model-options"><!-- rendered by JS --></div>
+    </div>
+    <div class="ob-actions">
+      <button class="btn-ghost" id="ob-back-2">Back</button>
+      <button class="btn-primary" id="ob-next-2">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Interests -->
+  <div class="ob-step hidden" id="ob-step-3">
+    <div class="ob-content">
+      <div class="ob-step-title">What do you want to see?</div>
+      <div class="ob-step-desc">Toggle on the topics you care about. Everything else will be blurred.</div>
+      <div class="ob-cat-list" id="ob-category-list"><!-- rendered by JS --></div>
+    </div>
+    <div class="ob-actions">
+      <button class="btn-ghost" id="ob-back-3">Back</button>
+      <button class="btn-primary" id="ob-finish">Get Started ✦</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════════════════════════════ -->
+<div id="app" class="hidden">
+
+  <div class="app-header">
+    <div class="app-logo">Feed<span>Filter</span></div>
+    <div class="app-header-right">
+      <button class="icon-btn" id="settingsBtn" title="Settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+      <label class="toggle">
+        <input type="checkbox" id="masterToggle" checked>
+        <div class="toggle-slider"></div>
+      </label>
+    </div>
+  </div>
+
+  <!-- Stats view -->
+  <div id="statsView">
+    <div style="padding: 20px 18px 0;">
+      <div class="stats-section">
+        <div class="stats-section-header">
+          <span class="stats-section-title">This Session</span>
+          <span class="site-badge" id="siteBadge">x.com</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card approved">
+            <div class="stat-num" id="sessApproved">0</div>
+            <div class="stat-name">Approved</div>
+          </div>
+          <div class="stat-card blocked">
+            <div class="stat-num" id="sessBlocked">0</div>
+            <div class="stat-name">Blocked</div>
+          </div>
+        </div>
+      </div>
+      <div class="stats-section">
+        <div class="stats-section-header">
+          <span class="stats-section-title">All Time</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card dim">
+            <div class="stat-num" id="totalApproved">0</div>
+            <div class="stat-name">Approved</div>
+          </div>
+          <div class="stat-card dim">
+            <div class="stat-num" id="totalBlocked">0</div>
+            <div class="stat-name">Blocked</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stats-footer">
+      <button class="btn-reset" id="resetStatsBtn">Reset stats</button>
+      <a class="privacy-link" id="privacyLink">Privacy Policy</a>
+    </div>
+  </div>
+
+  <!-- Settings view -->
+  <div id="settingsView" class="hidden">
+    <div class="settings-nav">
+      <button class="back-btn" id="backBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Settings
+      </button>
+    </div>
+    <div class="settings-content">
+
+      <div class="settings-group">
+        <div class="settings-group-title">API Key</div>
+        <div class="api-key-row">
+          <input type="password" class="input-field" id="apiKeyInput" placeholder="sk-or-v1-..." autocomplete="off">
+          <button class="btn-save" id="saveKeyBtn">Save</button>
+        </div>
+        <div class="hint">Get a free key at <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a></div>
+        <div class="storage-row">
+          <span class="storage-row-label" id="storageLabel">Stored: Convenient (persistent)</span>
+          <span class="storage-row-value" id="storageToggleBtn">Switch to Private</span>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">Model</div>
+        <select class="model-select" id="modelSelect">
+          <option value="google/gemini-2.5-flash-lite:nitro">Gemini 2.5 Flash-Lite Nitro — fastest (recommended)</option>
+          <option value="openai/gpt-4.1-nano">GPT-4.1 Nano — fast</option>
+          <option value="openai/gpt-5-nano">GPT-5 Nano — fast · newer</option>
+          <option value="openai/gpt-5.4-nano">GPT-5.4 Nano — fast · latest</option>
+          <option value="google/gemini-2.5-flash">Gemini 2.5 Flash — stronger</option>
+          <option value="openrouter/free">OpenRouter Free Router</option>
+        </select>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">Content Filters</div>
+        <div class="category-list" id="categoryList"><!-- rendered by JS --></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

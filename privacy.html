@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FeedFilter – Privacy Policy</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #08080e;
+      --bg-card: #0f0f17;
+      --border: #1c1c28;
+      --text: #e2e8f0;
+      --text-dim: #5a6478;
+      --text-mid: #8892a4;
+      --accent: #6366f1;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      padding: 0 0 80px;
+    }
+
+    .page-header {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .logo span { color: var(--accent); }
+
+    .header-sep {
+      width: 1px; height: 18px;
+      background: var(--border);
+    }
+
+    .header-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-mid);
+    }
+
+    .content {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 40px;
+    }
+
+    .doc-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .doc-meta {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .notice {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 40px;
+      font-size: 13px;
+      color: var(--text-mid);
+      line-height: 1.6;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 40px 0 12px;
+      color: var(--text);
+    }
+
+    h2:first-of-type { margin-top: 0; }
+
+    p {
+      color: var(--text-mid);
+      margin-bottom: 14px;
+    }
+
+    ul, ol {
+      color: var(--text-mid);
+      padding-left: 22px;
+      margin-bottom: 14px;
+    }
+
+    li { margin-bottom: 5px; }
+
+    strong { color: var(--text); font-weight: 600; }
+
+    .section {
+      padding-bottom: 32px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section:last-child { border-bottom: none; }
+
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="logo">Feed<span>Filter</span></div>
+  <div class="header-sep"></div>
+  <div class="header-title">Privacy Policy</div>
+</div>
+
+<div class="content">
+  <div class="doc-title">Privacy Policy</div>
+  <div class="doc-meta">Last updated: April 2026 &nbsp;·&nbsp; Applies to: FeedFilter browser extension</div>
+
+  <div class="notice">
+    <strong>Short version:</strong> FeedFilter processes post content locally in your browser. When AI classification is enabled, your browser sends post text directly to your chosen AI provider using your own API key. We do not operate a backend server, do not receive your posts, and do not store your API key on our systems.
+  </div>
+
+  <div class="section">
+    <h2>1. Who We Are</h2>
+    <p>FeedFilter is an independent browser extension ("we," "us," or "our").</p>
+  </div>
+
+  <div class="section">
+    <h2>2. What FeedFilter Does</h2>
+    <p>FeedFilter is a browser extension for x.com (formerly Twitter) that helps users filter, blur, or de-emphasize posts based on categories selected by the user.</p>
+    <p>The extension analyzes visible post content in the user's browser and, depending on the user's settings, may send the content necessary for classification directly from the user's browser to the user-selected AI provider using the user's own API credentials.</p>
+    <p>Posts matching filtered categories may be blurred until the user chooses to reveal them.</p>
+  </div>
+
+  <div class="section">
+    <h2>3. How FeedFilter Is Architected</h2>
+    <p>FeedFilter is designed to operate without our own backend classification server. This means:</p>
+    <ul>
+      <li>we do not run our own server to receive or classify posts,</li>
+      <li>we do not receive copies of the posts processed by the extension,</li>
+      <li>we do not store classified post content on our systems,</li>
+      <li>we do not have access to the user's API key through our own servers.</li>
+    </ul>
+    <p>Processing happens locally in the user's browser and, when AI classification is enabled by the user, requests are sent directly from the user's browser to the selected third-party AI provider.</p>
+  </div>
+
+  <div class="section">
+    <h2>4. Scope of This Privacy Policy</h2>
+    <p>This Privacy Policy explains how FeedFilter processes data through the extension itself. It covers:</p>
+    <ul>
+      <li>information processed locally on the user's device,</li>
+      <li>configuration data stored by the extension,</li>
+      <li>requests sent directly from the user's browser to third-party AI services selected by the user.</li>
+    </ul>
+    <p>This Privacy Policy does not govern the privacy practices of x.com, OpenRouter, or any model provider available through OpenRouter or otherwise selected by the user. Those services are governed by their own privacy policies and terms.</p>
+  </div>
+
+  <div class="section">
+    <h2>5. Data Processed by the Extension</h2>
+    <p>Depending on the user's settings and usage, FeedFilter may process the following categories of data:</p>
+
+    <p><strong>a. Visible post content</strong></p>
+    <p>The extension may read visible content from posts shown on x.com in order to classify them according to the user's selected filters. This may include, to the extent necessary for classification: post text, quoted text, limited surrounding visible context, links or visible metadata, and classification labels generated by the extension.</p>
+
+    <p><strong>b. User settings</strong></p>
+    <p>The extension may store settings chosen by the user, such as: enabled or disabled categories, blur and display preferences, model selection, extension enabled/disabled state, custom prompt settings, and API key storage preference.</p>
+
+    <p><strong>c. Custom prompts</strong></p>
+    <p>If the user customizes prompts for one or more filter categories, those prompts may be stored locally by the extension and included in classification requests sent directly from the user's browser to the selected AI provider.</p>
+
+    <p><strong>d. API key</strong></p>
+    <p>If the user enters an API key, the extension processes that key locally for authentication of requests made on the user's behalf. Depending on the storage option chosen by the user, the API key may be:</p>
+    <ul>
+      <li>kept only temporarily in memory (<strong>Private / session</strong> mode — cleared when the browser closes),</li>
+      <li>or stored locally on the user's device until removed or changed by the user (<strong>Convenient / sync</strong> mode — note: Chrome does not encrypt this storage).</li>
+    </ul>
+    <p>We do not receive or store the API key on our own servers.</p>
+  </div>
+
+  <div class="section">
+    <h2>6. How Processing Works</h2>
+    <p>When the extension is enabled, FeedFilter may analyze visible content on x.com in the user's browser to determine whether a post matches the user's selected categories. When AI-based classification is enabled:</p>
+    <ul>
+      <li>the extension reads the visible post content in the browser,</li>
+      <li>prepares a request using the user's selected categories and prompt settings,</li>
+      <li>sends the necessary request content directly from the user's browser to the selected AI provider using the user's own API credentials,</li>
+      <li>receives the classification result in the browser,</li>
+      <li>and applies the user's display preferences locally.</li>
+    </ul>
+    <p>We do not route this content through our own servers.</p>
+  </div>
+
+  <div class="section">
+    <h2>7. Third-Party AI Providers</h2>
+    <p>When AI classification is enabled, requests may be sent directly from the user's browser to third-party services selected or configured by the user, including OpenRouter, underlying model providers made available through OpenRouter, or other providers explicitly selected by the user.</p>
+    <p>These third parties may process request content according to their own privacy policies, retention rules, and security practices. Users should review those third-party terms before enabling AI-based classification.</p>
+  </div>
+
+  <div class="section">
+    <h2>8. What We Do Not Do</h2>
+    <p>We do not:</p>
+    <ul>
+      <li>operate our own classification server for posts,</li>
+      <li>receive copies of classified posts on our own systems,</li>
+      <li>store post content on our own servers,</li>
+      <li>sell personal data,</li>
+      <li>use classified post content for advertising,</li>
+      <li>build marketing profiles based on classified post content.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>9. Local Storage</h2>
+    <p>FeedFilter may store certain data locally in the browser environment on the user's device, including: filter settings, model settings, custom prompts, extension state, and, if the user chooses, API key information.</p>
+    <p>How long such information remains stored depends on the storage method chosen by the user, whether the user deletes or changes the information, whether the extension is removed, or whether the browser clears extension storage.</p>
+  </div>
+
+  <div class="section">
+    <h2>10. Legal Bases</h2>
+    <p>To the extent applicable under data protection law, processing is carried out in order to provide the functionality requested by the user, apply the user's filter and display settings, authenticate requests made with the user's own API credentials, enable user-configured prompts and model choices, and maintain the functionality and security of the extension.</p>
+    <p>Where required by law, processing may be based on performance of a service requested by the user, user consent, or legitimate interests in providing and securing the extension.</p>
+  </div>
+
+  <div class="section">
+    <h2>11. International Processing</h2>
+    <p>If the user enables AI classification through OpenRouter or another provider, request data may be processed in countries outside the user's own jurisdiction, including outside the European Economic Area. That processing is controlled by the third-party provider selected by the user and is subject to that provider's terms and privacy practices.</p>
+  </div>
+
+  <div class="section">
+    <h2>12. User Control</h2>
+    <p>Users control: whether the extension is enabled, which categories are filtered, whether custom prompts are used, which prompt text is used, which model is selected, whether an API key is entered, and how the API key is stored.</p>
+    <p>Users can delete settings and locally stored API key information at any time through the extension settings or by removing the extension.</p>
+  </div>
+
+  <div class="section">
+    <h2>13. Security</h2>
+    <p>We take reasonable steps in the design of the extension to reduce security and privacy risks. However, no browser environment, local device, or third-party API service can be guaranteed to be completely secure. Users remain responsible for protecting their device, browser profile, and API credentials.</p>
+  </div>
+
+  <div class="section">
+    <h2>14. Children</h2>
+    <p>FeedFilter is not intended for children under the age of 16, and we do not knowingly design the extension for use by children.</p>
+  </div>
+
+  <div class="section">
+    <h2>15. Your Rights</h2>
+    <p>Depending on the law that applies, users may have rights to: access personal data, request correction or deletion, object to certain processing, request restriction of processing, request data portability, withdraw consent where processing is based on consent, and lodge a complaint with a supervisory authority.</p>
+    <p>Privacy-related questions may be submitted via the extension's support channel.</p>
+  </div>
+
+</div>
+</body>
+</html>
